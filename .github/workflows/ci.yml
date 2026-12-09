@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: toml
+        run: |
+          python3 - <<'PY'
+          import pathlib, tomllib
+          for f in pathlib.Path('.').rglob('*.toml'):
+              try: tomllib.loads(f.read_text())
+              except Exception as e: raise SystemExit(f'{f}: {e}')
+          PY
